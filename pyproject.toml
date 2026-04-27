@@ -1,0 +1,10 @@
+[project]
+name = "dirsize-audit"
+version = "0.1.0"
+description = "Print immediate child directory sizes and store scan history in SQLite."
+authors = [{ name = "reecop909" }]
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[project.scripts]
+dirsize = "dirsize:main"
