@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import io
+import sqlite3
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 import dirsize
+import store
 
 
 class ScannerTest(unittest.TestCase):
@@ -59,3 +61,13 @@ class CliTest(unittest.TestCase):
             with redirect_stderr(io.StringIO()):
                 code = dirsize.main([str(missing), '--no-store'])
             self.assertEqual(code, 2)
+
+
+class StoreTest(unittest.TestCase):
+    def test_record_and_latest_scan(self) -> None:
+        conn = sqlite3.connect(':memory:')
+        store.init_db(conn)
+        scan_id = store.record_scan(conn, '/tmp/project', [('a', 12), ('b', 7)])
+        self.assertEqual(scan_id, 1)
+        self.assertEqual(store.latest_scan(conn), [('a', 12), ('b', 7)])
+        self.assertEqual(store.latest_scan(conn, '/tmp/other'), [])
