@@ -62,6 +62,20 @@ class CliTest(unittest.TestCase):
                 code = dirsize.main([str(missing), '--no-store'])
             self.assertEqual(code, 2)
 
+    def test_main_writes_scan_to_sqlite(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'root'
+            root.mkdir()
+            (root / 'cache').mkdir()
+            (root / 'cache' / 'blob.bin').write_bytes(b'x' * 4)
+            db_path = Path(tmp) / 'history.sqlite3'
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = dirsize.main([str(root), '--db', str(db_path)])
+            self.assertEqual(code, 0)
+            with sqlite3.connect(db_path) as conn:
+                self.assertEqual(store.latest_scan(conn), [('cache', 4)])
+
 
 class StoreTest(unittest.TestCase):
     def test_record_and_latest_scan(self) -> None:
